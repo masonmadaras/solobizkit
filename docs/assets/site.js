@@ -2,9 +2,13 @@
 window.SITE = {
   name: "SoloBizKit",
   PRODUCT_URL: "https://solobizkit.gumroad.com/l/freelancer-tracker", // placeholder until store is live
+  PRODUCTS: { // data-product="kit" etc.; empty value = PRODUCT_URL
+    kit: "https://solobizkit.gumroad.com/l/client-kit",
+    debt: "https://solobizkit.gumroad.com/l/debt-planner",
+  },
 };
 document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll("[data-product]").forEach(a => (a.href = window.SITE.PRODUCT_URL));
+  document.querySelectorAll("[data-product]").forEach(a => (a.href = window.SITE.PRODUCTS[a.dataset.product] || window.SITE.PRODUCT_URL));
   const y = document.getElementById("year"); if (y) y.textContent = new Date().getFullYear();
 });
 function money(n, cur = "$") {
