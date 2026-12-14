@@ -15,7 +15,7 @@ LAYOUT = """<!DOCTYPE html>
 <link rel="stylesheet" href="{rel}assets/style.css"><script src="{rel}assets/site.js"></script>
 </head><body>
 <header class="top"><div class="wrap"><a class="brand" href="{rel}index.html">SoloBizKit</a>
-<nav><a href="{rel}invoice-generator.html">Invoice Generator</a><a href="{rel}rate-calculator.html">Rate Calculator</a><a href="{rel}tax-set-aside.html">Tax Set-Aside</a><a href="{rel}guides/index.html">Guides</a></nav></div></header>
+<nav><a href="{rel}invoice-generator.html">Invoice Generator</a><a href="{rel}rate-calculator.html">Rate Calculator</a><a href="{rel}tax-set-aside.html">Tax Set-Aside</a><a href="{rel}debt-payoff-calculator.html">Debt Payoff</a><a href="{rel}guides/index.html">Guides</a></nav></div></header>
 <main class="wrap">
 {body}
 </main>

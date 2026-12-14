@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Debt Payoff Calculator: Snowball vs Avalanche (Free)</title><meta name="description" content="Enter your debts and see your debt-free date. Compares the snowball and avalanche methods side by side, shows the interest you'll save and charts your progress. Free, no sign-up.">
+<link rel="canonical" href="https://masonmadaras.github.io/solobizkit/debt-payoff-calculator.html">
+<meta property="og:title" content="Debt Payoff Calculator: Snowball vs Avalanche (Free)"><meta property="og:description" content="Enter your debts and see your debt-free date. Compares the snowball and avalanche methods side by side, shows the interest you'll save and charts your progress. Free, no sign-up.">
+<link rel="stylesheet" href="assets/style.css"><script src="assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">SoloBizKit</a>
+<nav><a href="invoice-generator.html">Invoice Generator</a><a href="rate-calculator.html">Rate Calculator</a><a href="tax-set-aside.html">Tax Set-Aside</a><a href="debt-payoff-calculator.html">Debt Payoff</a><a href="guides/index.html">Guides</a></nav></div></header>
+<main class="wrap">
+<script src="assets/payoff.js"></script>
+<style>
+.debt{display:grid;grid-template-columns:1.4fr 1fr .7fr .9fr 28px;gap:6px;margin-bottom:6px}
+.debt button{border:0;background:none;color:#dc2626;font-size:18px;cursor:pointer}
+.cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.cmp .card.best{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--ok);border-radius:99px;padding:2px 8px}
+#chart{width:100%;height:240px}
+@media(max-width:720px){.cmp{grid-template-columns:1fr}.debt{grid-template-columns:1fr 1fr}}
+</style>
+<h1>Debt Payoff Calculator</h1>
+<p class="lede">Enter your debts to see when you'll be debt-free. The calculator compares the <b>avalanche</b> method (highest interest first) with the <b>snowball</b> method (smallest balance first).</p>
+<div class="card">
+  <div class="debt muted" style="font-size:13px;font-weight:600"><span>Debt name</span><span>Balance</span><span>APR %</span><span>Min / month</span><span></span></div>
+  <div id="debts"></div>
+  <button class="btn ghost" type="button" id="add">+ Add debt</button>
+  <div class="row" style="margin-top:12px"><div><label>Extra payment per month (on top of minimums)</label><input type="number" id="extra" value="200" min="0"></div><div></div></div>
+</div>
+<div class="cmp" id="cmp"></div>
+<div class="card"><b>Total debt over time</b> <span class="muted" style="font-size:13px">· <span style="color:#2563eb">■</span> avalanche <span style="color:#d97706">■</span> snowball <span style="color:#9ca3af">■</span> minimums only</span><svg id="chart" viewBox="0 0 600 240" preserveAspectRatio="none"></svg></div>
+<div class="card" style="margin-top:12px"><b>Payoff order (<span id="ordName"></span>)</b><table style="margin-top:8px"><thead><tr><th>#</th><th>Debt</th><th>Paid off in</th></tr></thead><tbody id="order"></tbody></table></div>
+
+<div class="cta"><h3>Turn this into a plan you can stick to</h3>
+<p class="muted">The Debt Payoff + Budget Planner spreadsheet gives you a month-by-month schedule for every debt plus a budget that finds your extra payment. Works in Google Sheets and Excel.</p>
+<p><a class="btn" data-product="debt" href="#">Get the planner</a></p></div>
+
+<article>
+<h2>Avalanche or snowball: which should you use?</h2>
+<p><b>Avalanche</b> pays off the highest-interest debt first. It always costs the least in total interest, because your money goes to the most expensive debt.</p>
+<p><b>Snowball</b> pays off the smallest balance first. It usually costs a bit more, but you clear whole debts sooner, and some people find those quick wins keep them going.</p>
+<p>The difference is often small. The plan you'll actually stick to is the best one. What makes the biggest difference is the <b>extra payment</b>: try changing it above and watch your debt-free date move.</p>
+<h2>How the calculator works</h2>
+<p>Each month, interest is added at your APR ÷ 12 and the minimum is paid on every debt. Your extra payment goes to the target debt. When a debt is paid off, its minimum rolls into the extra payment for the next debt. Results are estimates: real lenders may calculate interest daily or change minimums over time. This is not financial advice.</p>
+</article>
+<script>
+const KEY = "sbk-debts", el = document.getElementById("debts"), ex = document.getElementById("extra");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function addDebt(n = "", b = "", a = "", m = "") {
+  const r = document.createElement("div"); r.className = "debt";
+  r.innerHTML = `<input placeholder="e.g. Credit card" value="${esc(n)}"><input type="number" min="0" value="${b}"><input type="number" min="0" step="0.01" value="${a}"><input type="number" min="0" value="${m}"><button type="button" title="Remove">×</button>`;
+  r.querySelector("button").onclick = () => { r.remove(); run(); };
+  el.appendChild(r);
+}
+function read() {
+  return [...el.children].map(r => { const i = r.querySelectorAll("input");
+    return { name: i[0].value || "Debt", balance: +i[1].value || 0, apr: +i[2].value || 0, min: +i[3].value || 0 }; });
+}
+const fmtM = m => m == null ? "Never at this payment" : (m >= 12 ? `${Math.floor(m / 12)} yr ${m % 12} mo` : `${m} mo`);
+const dateIn = m => { if (m == null) return ""; const d = new Date(); d.setMonth(d.getMonth() + m); return d.toLocaleDateString(undefined, { month: "long", year: "numeric" }); };
+function run() {
+  const debts = read(), extra = Math.max(0, +ex.value || 0);
+  localStorage.setItem(KEY, JSON.stringify({ debts, extra }));
+  const av = simulatePayoff(debts, extra, "avalanche"), sn = simulatePayoff(debts, extra, "snowball"), mn = simulatePayoff(debts, 0, "avalanche");
+  const best = (av.months != null && (sn.months == null || av.interest <= sn.interest)) ? "av" : "sn";
+  const card = (k, t, r, note) => `<div class="card ${k === best ? "best" : ""}">${k === best ? '<span class="tag">Saves the most</span>' : ""}<h3 style="margin-top:6px">${t}</h3>
+    <div class="result" style="font-size:24px">${fmtM(r.months)}</div><div class="muted">${dateIn(r.months)}</div>
+    <div style="margin-top:8px">Interest: <b>${money(r.interest)}</b></div>${note || ""}</div>`;
+  const saved = mn.months != null && av.months != null ? `<div class="muted" style="margin-top:4px">${money(mn.interest - Math.min(av.interest, sn.interest))} less interest than minimums only</div>` : "";
+  document.getElementById("cmp").innerHTML = card("av", "Avalanche", av, saved) + card("sn", "Snowball", sn) + card("mn", "Minimums only", mn);
+  const pick = best === "av" ? av : sn;
+  document.getElementById("ordName").textContent = best === "av" ? "avalanche" : "snowball";
+  document.getElementById("order").innerHTML = pick.order.map((i, k) => `<tr><td>${k + 1}</td><td>${esc(pick.debts[i].name)}</td><td>${fmtM(pick.payoffMonth[i])}</td></tr>`).join("");
+  drawChart([[mn.totals, "#9ca3af"], [sn.totals, "#d97706"], [av.totals, "#2563eb"]]);
+}
+function drawChart(series) {
+  const svg = document.getElementById("chart"), W = 600, H = 230;
+  const len = Math.max(...series.map(s => s[0].length)), max = Math.max(1, ...series.map(s => s[0][0] || 0));
+  svg.innerHTML = series.map(([pts, c]) => `<polyline fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${
+    pts.map((v, i) => `${(i / Math.max(1, len - 1)) * W},${H - (v / max) * (H - 10) + 5}`).join(" ")}"/>`).join("");
+}
+let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+if (saved && saved.debts && saved.debts.length) { saved.debts.forEach(d => addDebt(d.name, d.balance, d.apr, d.min)); ex.value = saved.extra; }
+else { addDebt("Credit card", 4200, 24.99, 110); addDebt("Store card", 1500, 19.5, 45); addDebt("Car loan", 9800, 7.2, 260); }
+document.getElementById("add").onclick = () => { addDebt(); run(); };
+el.addEventListener("input", run); ex.addEventListener("input", run);
+run();
+</script>
+
+</main>
+<footer><div class="wrap">© <span id="year"></span> SoloBizKit · Free tools for freelancers · Calculators are estimates, not financial or tax advice. · Some links may be affiliate links.</div></footer>
+</body></html>
