@@ -1,0 +1,38 @@
+<!-- title: Freelance Hourly Rate Calculator: What Should I Charge? -->
+<!-- description: Work out the hourly and day rate you need to hit your income goal, once taxes, business costs, time off and unbilled hours are counted. -->
+<h1>Freelance Hourly Rate Calculator</h1>
+<p class="lede">Most new freelancers undercharge because they forget taxes, costs, holidays and the hours they can't bill. This calculator counts all of them.</p>
+<div class="row">
+<form class="card" id="f" oninput="calc()">
+  <label>Take-home income you want per year</label><input type="number" name="goal" value="60000">
+  <label>Business costs per year (software, equipment, insurance…)</label><input type="number" name="costs" value="4000">
+  <label>Tax rate estimate (%)</label><input type="number" name="tax" value="28">
+  <div class="row"><div><label>Weeks off per year</label><input type="number" name="off" value="6"></div>
+  <div><label>Hours worked per week</label><input type="number" name="hrs" value="40"></div></div>
+  <label>Share of hours that are billable (%)</label><input type="number" name="bill" value="65">
+  <p class="muted" style="font-size:13px">Admin, sales, emails and invoicing usually take 30–40% of a freelancer's time.</p>
+</form>
+<div class="card">
+  <div class="muted">Minimum hourly rate</div><div class="result" id="hr"></div>
+  <div class="muted">Day rate (8 billable hours)</div><div class="result" id="dr" style="font-size:24px"></div>
+  <table style="margin-top:16px"><tbody id="bd"></tbody></table>
+</div></div>
+<article>
+<h2>How this is calculated</h2>
+<p>Your goal take-home income is grossed up for tax: <i>goal ÷ (1 − tax rate)</i>. Business costs are added on top. The total is then divided by your <b>billable</b> hours, which are your working weeks × hours per week × billable %.</p>
+<p>Treat the number as a floor. If clients agree to it straight away, try raising it on the next proposal.</p>
+</article>
+<div class="cta"><h3>Know your real profit every month</h3><p class="muted">Track invoices, expenses and tax set-aside in one spreadsheet.</p><p><a class="btn" data-product href="#">Get the Freelancer Finance Tracker</a></p></div>
+<script>
+function calc() {
+  const v = Object.fromEntries([...new FormData(document.getElementById("f"))].map(([k, x]) => [k, +x || 0]));
+  const t = Math.min(v.tax, 95) / 100, gross = v.goal / (1 - t) + v.costs;
+  const weeks = Math.max(0, 52 - v.off), billable = weeks * v.hrs * v.bill / 100;
+  const hr = billable ? gross / billable : 0;
+  document.getElementById("hr").textContent = money(hr);
+  document.getElementById("dr").textContent = money(hr * 8);
+  document.getElementById("bd").innerHTML = [["Revenue needed", money(gross)], ["Working weeks", weeks], ["Billable hours / year", Math.round(billable)], ["Monthly revenue target", money(gross / 12)]]
+    .map(([a, b]) => `<tr><td class="muted">${a}</td><td style="text-align:right"><b>${b}</b></td></tr>`).join("");
+}
+calc();
+</script>

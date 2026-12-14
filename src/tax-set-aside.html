@@ -1,0 +1,25 @@
+<!-- title: Freelancer Tax Set-Aside Calculator: How Much to Save From Each Payment -->
+<!-- description: Enter a client payment and your estimated tax rate to see how much to move into savings for taxes and how much you can actually spend. -->
+<h1>Tax Set-Aside Calculator</h1>
+<p class="lede">Each time a client pays you, move part of it into a separate savings account so tax season is never a shock.</p>
+<div class="row">
+<form class="card" id="f" oninput="calc()">
+  <label>Payment received</label><input type="number" name="amt" value="1500">
+  <label>Business expenses tied to this payment (optional)</label><input type="number" name="exp" value="0">
+  <label>Estimated total tax rate (%)</label><input type="number" name="rate" value="28">
+  <p class="muted" style="font-size:13px">Many US freelancers set aside 25–30% to cover income tax plus self-employment tax (15.3% on most net earnings). UK, Canada and other countries work differently. Use your own estimate, and check with a tax professional.</p>
+</form>
+<div class="card">
+  <div class="muted">Set aside for tax</div><div class="result" id="tax"></div>
+  <div class="muted">Safe to spend</div><div class="result" id="spend" style="color:var(--ok)"></div>
+</div></div>
+<div class="cta"><h3>Track this automatically</h3><p class="muted">The Freelancer Finance Tracker works out your tax set-aside on every paid invoice and adds it up by month.</p><p><a class="btn" data-product href="#">Get the tracker</a></p></div>
+<script>
+function calc() {
+  const v = Object.fromEntries([...new FormData(document.getElementById("f"))].map(([k, x]) => [k, +x || 0]));
+  const profit = Math.max(0, v.amt - v.exp), tax = profit * Math.min(v.rate, 100) / 100;
+  document.getElementById("tax").textContent = money(tax);
+  document.getElementById("spend").textContent = money(v.amt - v.exp - tax);
+}
+calc();
+</script>

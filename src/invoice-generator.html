@@ -1,0 +1,84 @@
+<!-- title: Free Invoice Generator: Make a PDF Invoice Online (No Sign-Up) -->
+<!-- description: Create a professional invoice in your browser and download it as a PDF. Free, no account, and your details are saved on your device only. -->
+<style>
+.ig{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}
+.inv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:40px;min-height:600px}
+.inv h2{margin:0;font-size:28px;letter-spacing:.5px}
+.inv .hd{display:flex;justify-content:space-between;gap:20px;margin-bottom:28px}
+.inv .parties{display:flex;justify-content:space-between;gap:20px;margin-bottom:24px;white-space:pre-line}
+.inv .tot{margin-left:auto;width:260px;margin-top:12px}
+.inv .tot div{display:flex;justify-content:space-between;padding:4px 0}
+.inv .tot .grand{font-weight:800;font-size:18px;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px}
+.item{display:grid;grid-template-columns:1fr 60px 80px 28px;gap:6px;margin-bottom:6px}
+.item button{border:0;background:none;color:#dc2626;font-size:18px;cursor:pointer}
+@media(max-width:900px){.ig{grid-template-columns:1fr}}
+@media print{.ig{display:block}.inv{border:0;padding:0}main.wrap{max-width:none;padding:0}h1,.lede{display:none}}
+</style>
+<h1>Free Invoice Generator</h1>
+<p class="lede">Fill in the form, check the preview, then click <b>Download PDF</b> and choose "Save as PDF". Your details are saved in this browser only.</p>
+<div class="ig">
+<form class="card no-print" id="f" onsubmit="return false">
+  <div class="row"><div><label>Invoice #</label><input name="num" value="INV-001"></div>
+  <div><label>Currency</label><select name="cur"><option>$</option><option>€</option><option>£</option><option>CA$</option><option>A$</option><option>₹</option></select></div></div>
+  <div class="row"><div><label>Issue date</label><input type="date" name="issue"></div><div><label>Due date</label><input type="date" name="due"></div></div>
+  <label>From (you)</label><textarea name="from" placeholder="Your name / business&#10;Address&#10;Email"></textarea>
+  <label>Bill to</label><textarea name="to" placeholder="Client name&#10;Company&#10;Address"></textarea>
+  <label>Line items (description · qty · rate)</label><div id="items"></div>
+  <button class="btn ghost" type="button" id="add">+ Add item</button>
+  <div class="row"><div><label>Tax %</label><input type="number" name="tax" value="0" min="0" step="0.01"></div>
+  <div><label>Discount</label><input type="number" name="disc" value="0" min="0" step="0.01"></div></div>
+  <label>Notes / payment details</label><textarea name="notes" placeholder="Bank / PayPal details, thank-you note"></textarea>
+  <p style="margin-top:16px"><button class="btn" type="button" onclick="window.print()">Download PDF</button>
+  <button class="btn ghost" type="button" id="reset">Clear</button></p>
+</form>
+<div class="inv" id="inv"></div>
+</div>
+<div class="cta"><h3>Tired of keeping track of who has paid?</h3>
+<p class="muted">The Freelancer Finance Tracker flags overdue invoices automatically and works out your monthly profit and tax set-aside.</p>
+<p><a class="btn" data-product href="#">See the tracker</a></p></div>
+<script>
+const f = document.getElementById("f"), itemsEl = document.getElementById("items"), KEY = "sbk-invoice";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function addItem(d = "", q = 1, r = 0) {
+  const row = document.createElement("div"); row.className = "item";
+  row.innerHTML = `<input placeholder="Description" value="${esc(d)}"><input type="number" min="0" step="any" value="${q}"><input type="number" min="0" step="any" value="${r}"><button type="button" title="Remove">×</button>`;
+  row.querySelector("button").onclick = () => { row.remove(); render(); };
+  itemsEl.appendChild(row);
+}
+function state() {
+  const s = Object.fromEntries(new FormData(f));
+  s.items = [...itemsEl.children].map(r => { const i = r.querySelectorAll("input"); return [i[0].value, +i[1].value || 0, +i[2].value || 0]; });
+  return s;
+}
+function render() {
+  const s = state(), c = s.cur;
+  const sub = s.items.reduce((a, [, q, r]) => a + q * r, 0), disc = +s.disc || 0;
+  const tax = Math.max(0, sub - disc) * (+s.tax || 0) / 100, total = Math.max(0, sub - disc) + tax;
+  const fmt = d => d ? new Date(d + "T00:00").toLocaleDateString(undefined, {year:"numeric",month:"short",day:"numeric"}) : "";
+  document.getElementById("inv").innerHTML = `
+   <div class="hd"><div><h2>INVOICE</h2><div class="muted">${esc(s.num)}</div></div>
+   <div style="text-align:right">${s.issue ? `<div><span class="muted">Issued</span> ${fmt(s.issue)}</div>` : ""}${s.due ? `<div><span class="muted">Due</span> <b>${fmt(s.due)}</b></div>` : ""}</div></div>
+   <div class="parties"><div><div class="muted">From</div>${esc(s.from)}</div><div style="text-align:right"><div class="muted">Bill to</div>${esc(s.to)}</div></div>
+   <table><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th style="text-align:right">Amount</th></tr></thead><tbody>
+   ${s.items.map(([d, q, r]) => `<tr><td>${esc(d)}</td><td>${q}</td><td>${money(r, c)}</td><td style="text-align:right">${money(q * r, c)}</td></tr>`).join("")}
+   </tbody></table>
+   <div class="tot"><div><span>Subtotal</span><span>${money(sub, c)}</span></div>
+   ${disc ? `<div><span>Discount</span><span>-${money(disc, c)}</span></div>` : ""}
+   ${+s.tax ? `<div><span>Tax (${+s.tax}%)</span><span>${money(tax, c)}</span></div>` : ""}
+   <div class="grand"><span>Total due</span><span>${money(total, c)}</span></div></div>
+   ${s.notes ? `<p style="margin-top:32px;white-space:pre-line"><span class="muted">Notes</span><br>${esc(s.notes)}</p>` : ""}`;
+  localStorage.setItem(KEY, JSON.stringify(s));
+}
+function load() {
+  let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  const today = new Date(), due = new Date(Date.now() + 14 * 864e5), iso = d => d.toISOString().slice(0, 10);
+  if (s) { for (const [k, v] of Object.entries(s)) if (k !== "items" && f.elements[k]) f.elements[k].value = v; (s.items || []).forEach(i => addItem(...i)); }
+  else { f.issue.value = iso(today); f.due.value = iso(due); addItem("Design work", 10, 50); }
+  if (!itemsEl.children.length) addItem();
+  render();
+}
+document.getElementById("add").onclick = () => { addItem(); render(); };
+document.getElementById("reset").onclick = () => { localStorage.removeItem(KEY); f.reset(); itemsEl.innerHTML = ""; load(); };
+f.addEventListener("input", render);
+load();
+</script>
