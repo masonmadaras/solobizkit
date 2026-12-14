@@ -1,0 +1,57 @@
+<!-- title: Late Payment Fee Calculator for Invoices (Interest + Fees) -->
+<!-- description: Work out the late fee or interest on an overdue invoice: a flat fee, a monthly percentage, or UK statutory interest under the Late Payment Act. Free, no sign-up. -->
+<h1>Late Payment Fee Calculator</h1>
+<p class="lede">Work out what you can add to an overdue invoice. <b>You can generally only charge late fees that the client agreed to in advance</b>, e.g. in your contract or terms.</p>
+<div class="row">
+<form class="card" id="f" oninput="calc()">
+  <label>Invoice amount</label><input type="number" name="amt" value="2000" min="0">
+  <div class="row"><div><label>Due date</label><input type="date" name="due"></div><div><label>Date paid (or today)</label><input type="date" name="paid"></div></div>
+  <label>Method</label>
+  <select name="m">
+    <option value="pct">Monthly % in your terms (e.g. 1.5% per month)</option>
+    <option value="flat">Flat late fee in your terms</option>
+    <option value="uk">UK statutory interest (B2B, Late Payment Act)</option>
+  </select>
+  <div id="pctBox"><label>Monthly rate (%)</label><input type="number" name="rate" value="1.5" step="0.1" min="0"></div>
+  <div id="flatBox" hidden><label>Flat fee</label><input type="number" name="flat" value="50" min="0"></div>
+  <div id="ukBox" hidden><label>Reference rate (%): the Bank of England base rate on the 31 Dec or 30 June before the debt became overdue</label><input type="number" name="base" value="4" step="0.05" min="0">
+  <p class="muted" style="font-size:13px">Check the current base rate on the Bank of England website. Statutory interest = 8% + base rate per year, plus a fixed sum of £40 / £70 / £100 depending on the debt size. It applies to business-to-business debts.</p></div>
+</form>
+<div class="card">
+  <div class="muted">Days overdue</div><div class="result" id="days" style="font-size:24px"></div>
+  <div class="muted">Late fee / interest</div><div class="result" id="fee"></div>
+  <div class="muted">New total due</div><div class="result" id="tot" style="font-size:24px"></div>
+  <p class="muted" id="note" style="font-size:13px"></p>
+</div></div>
+<article>
+<h2>Can I charge a late fee?</h2>
+<p>Usually only if it was agreed before the work started, for example in your contract, proposal or payment terms. Many places also cap how much interest you can charge. In the UK, B2B invoices can carry statutory interest under the Late Payment of Commercial Debts (Interest) Act even without a clause. For anything significant, check the rules where you and your client are based.</p>
+<h2>Should I charge it?</h2>
+<p>A late fee clause works best as an incentive. Many freelancers waive the fee the first time as goodwill and enforce it for repeat offenders. Either way, follow up first with a <a href="guides/late-payment-email-templates.html">polite 3-step reminder sequence</a>.</p>
+</article>
+<div class="cta"><h3>Catch late invoices before they become a problem</h3><p class="muted">The Freelancer Finance Tracker flags overdue invoices and counts the days automatically.</p><p><a class="btn" data-product href="#">Get the tracker</a></p></div>
+<script>
+const f = document.getElementById("f");
+(function init() { const t = new Date(), d = new Date(Date.now() - 45 * 864e5), iso = x => x.toISOString().slice(0, 10); f.due.value = iso(d); f.paid.value = iso(t); })();
+function calc() {
+  const amt = +f.amt.value || 0, m = f.m.value;
+  ["pct", "flat", "uk"].forEach(k => document.getElementById(k + "Box").hidden = k !== m);
+  const days = Math.max(0, Math.round((new Date(f.paid.value) - new Date(f.due.value)) / 864e5)) || 0;
+  let fee = 0, note = "", cur = m === "uk" ? "£" : "$";
+  if (days > 0) {
+    if (m === "pct") { fee = amt * (+f.rate.value || 0) / 100 * days / 30.4375; note = "Simple interest, worked out daily from the monthly rate."; }
+    if (m === "flat") { fee = +f.flat.value || 0; note = "One-off fee as set out in your terms."; }
+    if (m === "uk") {
+      const annual = 8 + (+f.base.value || 0), interest = amt * annual / 100 * days / 365;
+      const fixed = amt < 1000 ? 40 : amt < 10000 ? 70 : 100;
+      fee = interest + fixed;
+      note = `Interest ${money(interest, "£")} (${annual}% a year, daily) + fixed compensation ${money(fixed, "£")}. Daily interest: ${money(amt * annual / 100 / 365, "£")}.`;
+    }
+  } else note = "Not overdue yet.";
+  document.getElementById("days").textContent = days;
+  document.getElementById("fee").textContent = money(fee, cur);
+  document.getElementById("tot").textContent = money(amt + fee, cur);
+  document.getElementById("note").textContent = note;
+}
+calc();
+</script>
