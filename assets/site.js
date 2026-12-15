@@ -1,10 +1,10 @@
 // Shared config. When the store is live, set PRODUCT_URL to the real checkout link and every page updates.
 window.SITE = {
   name: "SoloBizKit",
-  PRODUCT_URL: "https://solobizkit.gumroad.com/l/freelancer-tracker", // placeholder until store is live
+  PRODUCT_URL: "https://masonmadaras.gumroad.com/l/freelancer-tracker", // placeholder until store is live
   PRODUCTS: { // data-product="kit" etc.; empty value = PRODUCT_URL
-    kit: "https://solobizkit.gumroad.com/l/client-kit",
-    debt: "https://solobizkit.gumroad.com/l/debt-planner",
+    kit: "https://masonmadaras.gumroad.com/l/client-kit",
+    debt: "https://masonmadaras.gumroad.com/l/debt-planner",
   },
 };
 document.addEventListener("DOMContentLoaded", () => {
