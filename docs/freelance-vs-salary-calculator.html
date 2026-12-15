@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freelance vs Salary Calculator: What Hourly Rate Matches Your Job?</title><meta name="description" content="Turn a salary into the freelance hourly rate you'd need to match it, after the employer taxes, benefits, paid time off and business costs you'd have to cover yourself. Free, no sign-up.">
+<link rel="canonical" href="https://masonmadaras.github.io/solobizkit/freelance-vs-salary-calculator.html">
+<meta property="og:title" content="Freelance vs Salary Calculator: What Hourly Rate Matches Your Job?"><meta property="og:description" content="Turn a salary into the freelance hourly rate you'd need to match it, after the employer taxes, benefits, paid time off and business costs you'd have to cover yourself. Free, no sign-up.">
+<link rel="stylesheet" href="assets/style.css"><script src="assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">SoloBizKit</a>
+<nav><a href="invoice-generator.html">Invoice Generator</a><a href="rate-calculator.html">Rate Calculator</a><a href="tax-set-aside.html">Tax Set-Aside</a><a href="debt-payoff-calculator.html">Debt Payoff</a><a href="guides/index.html">Guides</a></nav></div></header>
+<main class="wrap">
+<h1>Freelance vs Salary Calculator</h1>
+<p class="lede">A $70,000 salary isn't the same as $70,000 of freelance income. See the hourly rate you'd need to <b>really</b> match your job once you cover what your employer pays for today.</p>
+<div class="row">
+<form class="card" id="f" oninput="calc()">
+  <label>Current (or offered) salary per year</label><input type="number" name="sal" value="70000" min="0">
+  <label>Health insurance your employer pays per year</label><input type="number" name="health" value="7000" min="0">
+  <label>Retirement match (% of salary)</label><input type="number" name="match" value="4" min="0" step="0.5">
+  <label>Employer payroll taxes you'd now pay (%)</label><input type="number" name="ptax" value="7.65" min="0" step="0.05">
+  <label>Business costs per year (software, equipment, insurance, accountant)</label><input type="number" name="exp" value="3000" min="0">
+  <div class="row"><div><label>Billable hours per week</label><input type="number" name="hrs" value="25" min="1"></div>
+  <div><label>Weeks worked per year</label><input type="number" name="wks" value="46" min="1" max="52"></div></div>
+</form>
+<div class="card">
+  <div class="muted">Freelance income needed per year</div><div class="result" id="rev"></div>
+  <div class="muted">Hourly rate needed</div><div class="result" id="rate" style="font-size:34px"></div>
+  <div class="muted">Salary ÷ 2,080 hours (the naive rate)</div><div class="result" id="naive" style="font-size:22px"></div>
+  <p class="muted" id="note" style="font-size:13px"></p>
+</div></div>
+<div id="bd" class="card" style="margin-top:16px"></div>
+<article>
+<h2>Why the freelance rate is so much higher</h2>
+<p><b>You pay both halves of payroll tax.</b> In the US, an employer pays 7.65% on top of your salary for Social Security and Medicare. Self-employed people pay both halves through self-employment tax. (The Social Security part stops above a yearly wage cap, and half of self-employment tax is deductible, so treat 7.65% as a rough estimate.) Outside the US, set this to whatever extra social contributions you'd owe.</p>
+<p><b>No paid time off.</b> A salary pays you for holidays, vacation and sick days. As a freelancer, you only earn in the weeks you work. 46 weeks leaves room for about 6 weeks off.</p>
+<p><b>Not every hour is billable.</b> Finding clients, admin, invoicing and learning all take time. Most freelancers bill 20–30 hours in a 40-hour week.</p>
+<p><b>Benefits and costs are on you.</b> Health insurance, retirement contributions, software and equipment all come out of your rate.</p>
+<p>This calculator ignores income tax, which you'd pay either way. To plan for it, use the <a href="tax-set-aside.html">tax set-aside calculator</a>. To build a rate from your own costs instead of a salary, use the <a href="rate-calculator.html">freelance rate calculator</a>.</p>
+</article>
+<div class="cta"><h3>Know if freelancing is beating your old salary</h3><p class="muted">The Freelancer Finance Tracker totals income, expenses and profit each month, so you can compare it against your old salary.</p><p><a class="btn" data-product href="#">Get the tracker</a></p></div>
+<script>
+const f = document.getElementById("f");
+function calc() {
+  const sal = +f.sal.value || 0, health = +f.health.value || 0, match = sal * (+f.match.value || 0) / 100,
+        ptax = sal * (+f.ptax.value || 0) / 100, exp = +f.exp.value || 0,
+        hours = Math.max(1, +f.hrs.value || 1) * Math.min(52, Math.max(1, +f.wks.value || 1));
+  const rev = sal + health + match + ptax + exp;
+  document.getElementById("rev").textContent = money(rev);
+  document.getElementById("rate").textContent = money(rev / hours) + "/hr";
+  document.getElementById("naive").textContent = money(sal / 2080) + "/hr";
+  document.getElementById("note").textContent = `Based on ${Math.round(hours).toLocaleString()} billable hours a year. The rate you need is ${(rev / hours / (sal / 2080 || 1)).toFixed(1)}× the naive salary rate.`;
+  document.getElementById("bd").innerHTML = "<b>Breakdown</b><br>" + [["Salary", sal], ["Health insurance", health], ["Retirement match", match], ["Employer payroll taxes", ptax], ["Business costs", exp]]
+    .map(([k, v]) => `${k}: ${money(v)}`).join("<br>");
+}
+calc();
+</script>
+
+</main>
+<footer><div class="wrap">© <span id="year"></span> SoloBizKit · Free tools for freelancers · Calculators are estimates, not financial or tax advice. · Some links may be affiliate links.</div></footer>
+</body></html>
