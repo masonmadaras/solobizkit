@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profit Margin Calculator (Margin vs Markup, Price from Target Margin)</title><meta name="description" content="Free profit margin calculator: enter your price and costs to get profit, margin and markup, or enter a target margin to get the price you need to charge. No sign-up.">
+<link rel="canonical" href="https://masonmadaras.github.io/solobizkit/profit-margin-calculator.html">
+<meta property="og:title" content="Profit Margin Calculator (Margin vs Markup, Price from Target Margin)"><meta property="og:description" content="Free profit margin calculator: enter your price and costs to get profit, margin and markup, or enter a target margin to get the price you need to charge. No sign-up.">
+<link rel="stylesheet" href="assets/style.css"><script src="assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">SoloBizKit</a>
+<nav><a href="invoice-generator.html">Invoice Generator</a><a href="rate-calculator.html">Rate Calculator</a><a href="tax-set-aside.html">Tax Set-Aside</a><a href="debt-payoff-calculator.html">Debt Payoff</a><a href="guides/index.html">Guides</a></nav></div></header>
+<main class="wrap">
+<h1>Profit Margin Calculator</h1>
+<p class="lede">Find your profit, margin and markup, or work backwards from the margin you want to the price you need to charge.</p>
+<div class="row">
+<form class="card" id="f" oninput="calc()">
+  <label>Mode</label>
+  <select name="m"><option value="price">I know my price and cost</option><option value="target">I want a target margin. What should I charge?</option></select>
+  <label>Cost (materials, software, subcontractors, your time at cost, etc.)</label><input type="number" name="cost" value="600" min="0" step="0.01">
+  <div id="priceBox"><label>Selling price</label><input type="number" name="price" value="1000" min="0" step="0.01"></div>
+  <div id="targetBox" hidden><label>Target profit margin (%)</label><input type="number" name="target" value="40" min="0" max="99.9" step="0.1"></div>
+</form>
+<div class="card">
+  <div class="muted" id="priceLabel">Price</div><div class="result" id="p" style="font-size:24px"></div>
+  <div class="muted">Profit</div><div class="result" id="profit"></div>
+  <div class="muted">Profit margin (profit ÷ price)</div><div class="result" id="margin" style="font-size:24px"></div>
+  <div class="muted">Markup (profit ÷ cost)</div><div class="result" id="markup" style="font-size:24px"></div>
+  <p class="muted" id="note" style="font-size:13px"></p>
+</div></div>
+<article>
+<h2>Margin vs markup</h2>
+<p>They use the same profit but divide it by different things. <b>Margin</b> is profit as a share of the <i>price</i>. <b>Markup</b> is profit as a share of the <i>cost</i>. A $600 cost sold for $1,000 earns $400 profit: a 40% margin but a 66.7% markup. Confusing the two is a common pricing mistake: adding a 40% markup to a $600 cost gives $840, which is only a 28.6% margin.</p>
+<h2>Price from a target margin</h2>
+<p>Price = cost ÷ (1 − target margin). For a 40% margin on a $600 cost: 600 ÷ 0.6 = $1,000.</p>
+<h2>For freelancers</h2>
+<p>If you sell your time, count the cost of your hours too, not just expenses, or your "margin" will look much better than it really is. To set an hourly rate that covers your costs, taxes and time off, use the <a href="rate-calculator.html">freelance rate calculator</a>. To price a whole project, use the <a href="project-quote-calculator.html">project quote calculator</a>.</p>
+</article>
+<div class="cta"><h3>Track real profit every month</h3><p class="muted">The Freelancer Finance Tracker totals income and expenses and shows your profit on a dashboard automatically.</p><p><a class="btn" data-product href="#">Get the tracker</a></p></div>
+<script>
+const f = document.getElementById("f");
+function calc() {
+  const m = f.m.value, cost = +f.cost.value || 0;
+  document.getElementById("priceBox").hidden = m !== "price";
+  document.getElementById("targetBox").hidden = m !== "target";
+  let price, note = "";
+  if (m === "price") { price = +f.price.value || 0; document.getElementById("priceLabel").textContent = "Price"; }
+  else {
+    const t = Math.min(99.9, Math.max(0, +f.target.value || 0)) / 100;
+    price = cost / (1 - t); document.getElementById("priceLabel").textContent = "Price you need to charge";
+  }
+  const profit = price - cost;
+  document.getElementById("p").textContent = money(price);
+  document.getElementById("profit").textContent = money(profit);
+  document.getElementById("margin").textContent = price > 0 ? (profit / price * 100).toFixed(1) + "%" : "n/a";
+  document.getElementById("markup").textContent = cost > 0 ? (profit / cost * 100).toFixed(1) + "%" : "n/a";
+  if (profit < 0) note = "You're selling below cost. That's a loss on every sale.";
+  document.getElementById("note").textContent = note;
+}
+calc();
+</script>
+
+</main>
+<footer><div class="wrap">© <span id="year"></span> SoloBizKit · Free tools for freelancers · Calculators are estimates, not financial or tax advice. · Some links may be affiliate links.</div></footer>
+</body></html>
